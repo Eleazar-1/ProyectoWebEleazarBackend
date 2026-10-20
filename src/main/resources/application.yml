@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: triplan
+
+server:
+  port: 8085
+  servlet:
+    context-path: /triplan
+  
