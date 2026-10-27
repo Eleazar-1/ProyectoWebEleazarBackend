@@ -70,7 +70,7 @@ public class ViajesController {
     }
 
     @DeleteMapping("/{idViaje}")
-    public  ResponseEntity<Object> eliminar(@PathVariable("idViaje") String idViaje){
+    public ResponseEntity<Object> eliminar(@PathVariable("idViaje") String idViaje){
         try {
             viajesService.deleteViaje(idViaje);
             return ResponseEntity.ok().build();

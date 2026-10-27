@@ -3,8 +3,6 @@ package com.eleazar.triplan.service;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.management.RuntimeErrorException;
-
 import org.springframework.stereotype.Service;
 
 import com.eleazar.triplan.dto.Viaje;
@@ -29,7 +27,6 @@ public class ViajesService {
         } else{ 
             throw new RuntimeException("No hay espacio");
         }
-
     }
 
     //Obtener todos los viajes
