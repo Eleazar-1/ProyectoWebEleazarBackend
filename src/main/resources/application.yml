@@ -17,4 +17,8 @@ server:
   port: 8085
   servlet:
     context-path: /triplan
-  
+
+logging:
+  level:
+    org.flywaydb: DEBUG
+    org.flywaydb.core.internal.sqlscript: DEBUGBien
