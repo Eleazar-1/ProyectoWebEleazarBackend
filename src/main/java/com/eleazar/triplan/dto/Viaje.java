@@ -13,6 +13,6 @@ public class Viaje {
     private LocalDateTime fechaInicio;
     private LocalDateTime fechaFin;
     private double presupuesto;
-    private Usuario creador;
+    private UsuarioDto creador;
     
 }

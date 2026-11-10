@@ -21,4 +21,4 @@ server:
 logging:
   level:
     org.flywaydb: DEBUG
-    org.flywaydb.core.internal.sqlscript: DEBUGBien
+    org.flywaydb.core.internal.sqlscript: DEBUG
