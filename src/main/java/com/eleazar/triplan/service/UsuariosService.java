@@ -1,6 +1,7 @@
 package com.eleazar.triplan.service;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,8 +10,8 @@ import org.springframework.stereotype.Service;
 import com.eleazar.triplan.dto.UsuarioDto;
 import com.eleazar.triplan.entities.UsuarioEntity;
 import com.eleazar.triplan.repository.UsuarioRepository;
+import com.eleazar.triplan.utils.ErrorMessage;
 import com.eleazar.triplan.utils.converter.UsuarioConverter;
-import com.eleazar.triplan.web.UsuarioController;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -22,7 +23,7 @@ public class UsuariosService {
 
     public UsuarioDto getByEmail(String email){
         return UsuarioConverter.toDto(
-            usuariosRepository.findByEmail(email).orElseThrow());
+            usuariosRepository.findByEmail(email).orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001)));
     }
 
     public List<UsuarioDto> getAllUsuarios(){
@@ -38,7 +39,9 @@ public class UsuariosService {
 
     public void updateUsuario(String email, UsuarioDto usuario){
         UsuarioEntity entity = UsuarioConverter.toEntity(usuario);
-        Long id = usuariosRepository.findByEmail(email).orElseThrow().getId();
+        Long id = usuariosRepository.findByEmail(email)
+            .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001))
+            .getId();
         entity.setId(id);
         usuariosRepository.save(entity);
     }
@@ -48,6 +51,8 @@ public class UsuariosService {
 
         if(user.isPresent()) {
             usuariosRepository.delete(user.get());
+        } else {
+            throw new NoSuchElementException(ErrorMessage.USER0001);
         }
     }
 }

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.eleazar.triplan.dto.UsuarioDto;
@@ -31,7 +32,7 @@ public class ViajesController {
     @Autowired
     ViajesService viajesService;
 
-    @GetMapping("/{nombre}")
+    /* @GetMapping("/{nombre}")
     public ResponseEntity<Viaje> getViajeByNombre(@PathVariable("nombre") String nombreViaje) {
 
         Viaje viaje = viajesService.getByNombre(nombreViaje);
@@ -40,8 +41,17 @@ public class ViajesController {
         } else {
             return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
         }
-    }
+    }*/
+    @GetMapping("")
+    public ResponseEntity<Viaje> getViajeByNombre(@RequestParam("nombre") String nombreViaje, @RequestParam("user") String userEmail) {
 
+        Viaje viaje = viajesService.getByNombre(nombreViaje);
+        if (viaje != null) {
+            return ResponseEntity.status(HttpStatus.OK).body(viaje);
+        } else {
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+        }
+    }
     @GetMapping
     public ResponseEntity<List<Viaje>> getAllViajes() {
         List<Viaje> viajes = viajesService.getAllViajes();

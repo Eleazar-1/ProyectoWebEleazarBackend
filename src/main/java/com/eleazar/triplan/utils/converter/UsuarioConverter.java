@@ -6,7 +6,7 @@ import java.util.List;
 import com.eleazar.triplan.dto.UsuarioDto;
 import com.eleazar.triplan.entities.UsuarioEntity;
 
-public class UsuarioConverter {
+public abstract class UsuarioConverter {
 
     public static UsuarioEntity toEntity(UsuarioDto dto) {
         UsuarioEntity entity = new UsuarioEntity();
