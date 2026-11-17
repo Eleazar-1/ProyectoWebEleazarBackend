@@ -1,5 +1,6 @@
 package com.eleazar.triplan.utils.converter;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,18 +16,12 @@ public abstract class ViajeConverter {
         }
 
         ViajeEntity entity = new ViajeEntity();
-        // Nota: Si el DTO tuviera un ID, se asignaría aquí (ej. entity.setId(dto.getId());)
         entity.setNombre(dto.getNombre());
         entity.setDestino(dto.getDestino());
         entity.setFechaInicio(dto.getFechaInicio());
         entity.setFechaFin(dto.getFechaFin());
-        
-        // Conversión de double (DTO) a BigDecimal (Entity)
-        if (dto.getPresupuesto() != 0) {
-            entity.setPresupuesto(java.math.BigDecimal.valueOf(dto.getPresupuesto()));
-        }
+        entity.setPresupuesto(BigDecimal.valueOf(dto.getPresupuesto()));
 
-        // Conversión del UsuarioDto a UsuarioEntity usando el UsuarioConverter
         if (dto.getCreador() != null) {
             entity.setCreador(UsuarioConverter.toEntity(dto.getCreador()));
         }
@@ -39,12 +34,10 @@ public abstract class ViajeConverter {
             return null;
         }
 
-        // Conversión de BigDecimal (Entity) a double (DTO)
-        Double presupuestoDouble = entity.getPresupuesto() != null ? entity.getPresupuesto().doubleValue() : 0.0;
+        double presupuestoDouble = entity.getPresupuesto() != null ? entity.getPresupuesto().doubleValue() : 0.0;
 
-        // Conversión del UsuarioEntity a UsuarioDto usando el UsuarioConverter
-        UsuarioDto creadorDto = entity.getCreador() != null 
-                ? UsuarioConverter.toDto(entity.getCreador()) 
+        UsuarioDto creadorDto = entity.getCreador() != null
+                ? UsuarioConverter.toDto(entity.getCreador())
                 : null;
 
         return new Viaje(

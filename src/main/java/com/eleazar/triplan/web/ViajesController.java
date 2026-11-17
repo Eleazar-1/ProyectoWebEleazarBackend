@@ -32,26 +32,25 @@ public class ViajesController {
     @Autowired
     ViajesService viajesService;
 
-    /* @GetMapping("/{nombre}")
-    public ResponseEntity<Viaje> getViajeByNombre(@PathVariable("nombre") String nombreViaje) {
+    @GetMapping("/{email}")
+    public ResponseEntity<List<Viaje>> getViajeByUser(@PathVariable("email") String email) {
 
-        Viaje viaje = viajesService.getByNombre(nombreViaje);
-        if (viaje != null) {
-            return ResponseEntity.status(HttpStatus.OK).body(viaje);
-        } else {
-            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
-        }
-    }*/
-    @GetMapping("")
+        List<Viaje> viajes = viajesService.getViajesByUser(email);
+
+        return ResponseEntity.status(HttpStatus.OK).body(viajes);
+
+    }
+    @GetMapping("/consulta")
     public ResponseEntity<Viaje> getViajeByNombre(@RequestParam("nombre") String nombreViaje, @RequestParam("user") String userEmail) {
-
-        Viaje viaje = viajesService.getByNombre(nombreViaje);
+        log.info("Consulta un viaje. Nombre: " + nombreViaje + "; user: "+ userEmail);
+        Viaje viaje = viajesService.getByUserAndName(userEmail, nombreViaje);
         if (viaje != null) {
             return ResponseEntity.status(HttpStatus.OK).body(viaje);
         } else {
             return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
         }
     }
+    
     @GetMapping
     public ResponseEntity<List<Viaje>> getAllViajes() {
         List<Viaje> viajes = viajesService.getAllViajes();

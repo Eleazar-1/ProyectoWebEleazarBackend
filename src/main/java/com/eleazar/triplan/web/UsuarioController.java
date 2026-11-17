@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.eleazar.triplan.dto.UsuarioDto;
 import com.eleazar.triplan.service.UsuariosService;
 
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -40,7 +41,7 @@ public class UsuarioController {
     }
 
     @PostMapping()
-    public ResponseEntity<Object> crearUsuario(@RequestBody UsuarioDto usuario) {
+    public ResponseEntity<Object> crearUsuario(@Valid @RequestBody UsuarioDto usuario) {
         log.info("Crear usuario: "+usuario);
         try {
             usuariosService.crearUsuario(usuario);
