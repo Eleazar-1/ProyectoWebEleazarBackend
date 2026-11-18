@@ -30,14 +30,14 @@ public class ViajesService {
     public Viaje getByUserAndName(String userEmail, String name) {
         // 1- validar usuario
         UsuarioEntity usuario = usuarioRepository.findByEmail(userEmail)
-            .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
 
         // 2- recoger el id de usuario
         Long usuarioId = usuario.getId();
 
         // 3- llamar al repository findByCreadorIdAndNombre
         ViajeEntity viaje = viajeRepository.findByCreadorIdAndNombre(usuarioId, name)
-            .orElseThrow(() -> new NoSuchElementException("Viaje no encontrado"));
+                .orElseThrow(() -> new NoSuchElementException("Viaje no encontrado"));
 
         // 4- retornar ese viaje
         return ViajeConverter.toDto(viaje);
@@ -45,7 +45,7 @@ public class ViajesService {
 
     public List<Viaje> getViajesByUser(String userEmail) {
         UsuarioEntity usuario = usuarioRepository.findByEmail(userEmail)
-            .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
 
         List<ViajeEntity> entities = viajeRepository.findByCreadorId(usuario.getId());
         return ViajeConverter.toDtoList(entities);
@@ -53,22 +53,30 @@ public class ViajesService {
 
     public void crearViaje(Viaje viaje) {
         log.info("Alta de viaje");
-        ViajeEntity entity = ViajeConverter.toEntity(viaje);
 
         if (viaje.getCreador() != null && viaje.getCreador().getEmail() != null) {
             UsuarioEntity creador = usuarioRepository.findByEmail(viaje.getCreador().getEmail())
-                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
-            entity.setCreador(creador);
-        }
+                    .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
 
-        viajeRepository.save(entity);
+            // Comprobar si ya existe un viaje con el mismo nombre para este usuario
+            viajeRepository.findByCreadorIdAndNombre(creador.getId(), viaje.getNombre())
+                    .ifPresent(v -> {
+                        throw new IllegalArgumentException("Ya existe un viaje con el mismo nombre para este usuario.");
+                    });
+
+            ViajeEntity entity = ViajeConverter.toEntity(viaje);
+            entity.setCreador(creador);
+            viajeRepository.save(entity);
+        } else {
+            throw new IllegalArgumentException("El viaje debe tener un creador válido.");
+        }
     }
 
     // Método crear Viaje por Creador
     public void crearViajePorCreador(String userEmail, Viaje viaje) {
         log.info("Alta de viaje por creador: {}", userEmail);
         UsuarioEntity creador = usuarioRepository.findByEmail(userEmail)
-            .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
 
         ViajeEntity entity = ViajeConverter.toEntity(viaje);
         entity.setCreador(creador);
@@ -84,14 +92,14 @@ public class ViajesService {
     // Actualizar un viaje existente
     public Viaje updateViaje(String nombreViaje, Viaje viaje) {
         ViajeEntity existingEntity = viajeRepository.findByNombre(nombreViaje)
-            .orElseThrow(() -> new NoSuchElementException("Viaje no encontrado"));
+                .orElseThrow(() -> new NoSuchElementException("Viaje no encontrado"));
 
         ViajeEntity entity = ViajeConverter.toEntity(viaje);
         entity.setId(existingEntity.getId());
 
         if (viaje.getCreador() != null && viaje.getCreador().getEmail() != null) {
             UsuarioEntity creador = usuarioRepository.findByEmail(viaje.getCreador().getEmail())
-                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+                    .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
             entity.setCreador(creador);
         } else {
             entity.setCreador(existingEntity.getCreador());

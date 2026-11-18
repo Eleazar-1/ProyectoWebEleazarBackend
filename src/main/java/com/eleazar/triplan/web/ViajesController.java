@@ -22,6 +22,7 @@ import com.eleazar.triplan.dto.UsuarioDto;
 import com.eleazar.triplan.dto.Viaje;
 import com.eleazar.triplan.service.ViajesService;
 
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
@@ -32,6 +33,7 @@ public class ViajesController {
     @Autowired
     ViajesService viajesService;
 
+    @Valid
     @GetMapping("/{email}")
     public ResponseEntity<List<Viaje>> getViajeByUser(@PathVariable("email") String email) {
 
@@ -40,51 +42,44 @@ public class ViajesController {
         return ResponseEntity.status(HttpStatus.OK).body(viajes);
 
     }
+
+    @Valid
     @GetMapping("/consulta")
     public ResponseEntity<Viaje> getViajeByNombre(@RequestParam("nombre") String nombreViaje, @RequestParam("user") String userEmail) {
         log.info("Consulta un viaje. Nombre: " + nombreViaje + "; user: "+ userEmail);
         Viaje viaje = viajesService.getByUserAndName(userEmail, nombreViaje);
-        if (viaje != null) {
-            return ResponseEntity.status(HttpStatus.OK).body(viaje);
-        } else {
-            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
-        }
+        return ResponseEntity.status(HttpStatus.OK).body(viaje);
+        
     }
     
+    @Valid
     @GetMapping
     public ResponseEntity<List<Viaje>> getAllViajes() {
         List<Viaje> viajes = viajesService.getAllViajes();
         return ResponseEntity.status(HttpStatus.OK).body(viajes);
     }
 
+    @Valid
     @PostMapping
     public ResponseEntity<Object> crearViaje(@RequestBody Viaje viaje) {
         log.info("crear viaje: " + viaje);
-        try {
-            viajesService.crearViaje(viaje);
-            return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body(e.getMessage());
-        }
+        
+        viajesService.crearViaje(viaje);
+        return ResponseEntity.ok().build();
+        
     }
 
+    @Valid
     @PutMapping("/{idViaje}")
     public ResponseEntity<Object> actualizar(@PathVariable("idViaje") String idViaje, @RequestBody Viaje viaje) {
         Viaje updated = viajesService.updateViaje(idViaje, viaje);
-        if(updated !=null){
-            return ResponseEntity.ok().body(updated);
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No existe el viaje que se quiere actualizar.");
-        }
+        return ResponseEntity.ok().body(updated);
     }
 
+    @Valid
     @DeleteMapping("/{idViaje}")
     public ResponseEntity<Object> eliminar(@PathVariable("idViaje") String idViaje){
-        try {
-            viajesService.deleteViaje(idViaje);
-            return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        }
+        viajesService.deleteViaje(idViaje);
+        return ResponseEntity.ok().build();
     }
 }

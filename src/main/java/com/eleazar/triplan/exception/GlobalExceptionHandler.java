@@ -16,14 +16,19 @@ public class GlobalExceptionHandler {
     public ProblemDetail handlerNoSuchElement(NoSuchElementException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
     }
-    
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handlerValidations(MethodArgumentNotValidException ex) {
 
         StringBuilder errores = new StringBuilder("Error de validacion: ");
-        for (FieldError error :ex.getFieldErrors()) {
-            errores.append("'"+error.getDefaultMessage()+"'; ");
+        for (FieldError error : ex.getFieldErrors()) {
+            errores.append("'" + error.getDefaultMessage() + "'; ");
         }
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, errores.toString());
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ProblemDetail handlerIllegalArgument(IllegalArgumentException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 }
