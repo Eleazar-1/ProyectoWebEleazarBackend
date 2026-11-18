@@ -1,76 +1,121 @@
 package com.eleazar.triplan.service;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.eleazar.triplan.dto.Viaje;
+import com.eleazar.triplan.entities.UsuarioEntity;
+import com.eleazar.triplan.entities.ViajeEntity;
+import com.eleazar.triplan.repository.UsuarioRepository;
+import com.eleazar.triplan.repository.ViajeRepository;
+import com.eleazar.triplan.utils.ErrorMessage;
+import com.eleazar.triplan.utils.converter.ViajeConverter;
 
-@Service 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Service
 public class ViajesService {
-    
-    List<Viaje> viajesRepository = new ArrayList<>();
 
-    public Viaje getByNombre(String nombre){
-        for (Viaje viaje : viajesRepository) {
-            if (viaje.getNombre().equalsIgnoreCase(nombre)) {
-                return viaje;
-            }
-        }
-        return null;
+    @Autowired
+    ViajeRepository viajeRepository;
+
+    @Autowired
+    UsuarioRepository usuarioRepository;
+
+    public Viaje getByUserAndName(String userEmail, String name) {
+        // 1- validar usuario
+        UsuarioEntity usuario = usuarioRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+
+        // 2- recoger el id de usuario
+        Long usuarioId = usuario.getId();
+
+        // 3- llamar al repository findByCreadorIdAndNombre
+        ViajeEntity viaje = viajeRepository.findByCreadorIdAndNombre(usuarioId, name)
+                .orElseThrow(() -> new NoSuchElementException("Viaje no encontrado"));
+
+        // 4- retornar ese viaje
+        return ViajeConverter.toDto(viaje);
+    }
+
+    public List<Viaje> getViajesByUser(String userEmail) {
+        UsuarioEntity usuario = usuarioRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+
+        List<ViajeEntity> entities = viajeRepository.findByCreadorId(usuario.getId());
+        return ViajeConverter.toDtoList(entities);
     }
 
     public void crearViaje(Viaje viaje) {
-        if(viajesRepository.size()<11) {
-            viajesRepository.add(viaje);
-        } else{ 
-            throw new RuntimeException("No hay espacio");
+        log.info("Alta de viaje");
+
+        if (viaje.getCreador() != null && viaje.getCreador().getEmail() != null) {
+            UsuarioEntity creador = usuarioRepository.findByEmail(viaje.getCreador().getEmail())
+                    .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+
+            // Comprobar si ya existe un viaje con el mismo nombre para este usuario
+            viajeRepository.findByCreadorIdAndNombre(creador.getId(), viaje.getNombre())
+                    .ifPresent(v -> {
+                        throw new IllegalArgumentException("Ya existe un viaje con el mismo nombre para este usuario.");
+                    });
+
+            ViajeEntity entity = ViajeConverter.toEntity(viaje);
+            entity.setCreador(creador);
+            viajeRepository.save(entity);
+        } else {
+            throw new IllegalArgumentException("El viaje debe tener un creador válido.");
         }
     }
 
-    //Obtener todos los viajes
-    public List<Viaje> getAllViajes(){
-        return viajesRepository;
+    // Método crear Viaje por Creador
+    public void crearViajePorCreador(String userEmail, Viaje viaje) {
+        log.info("Alta de viaje por creador: {}", userEmail);
+        UsuarioEntity creador = usuarioRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+
+        ViajeEntity entity = ViajeConverter.toEntity(viaje);
+        entity.setCreador(creador);
+        viajeRepository.save(entity);
     }
 
-    //Actualizar un viaje existente
+    // Obtener todos los viajes
+    public List<Viaje> getAllViajes() {
+        List<ViajeEntity> entities = viajeRepository.findAll();
+        return ViajeConverter.toDtoList(entities);
+    }
+
+    // Actualizar un viaje existente
     public Viaje updateViaje(String nombreViaje, Viaje viaje) {
-        // Busqueda del viaje
-        Viaje toUpdate = null;
-        for (Viaje v : viajesRepository) {
-            if (v.getNombre().equalsIgnoreCase(nombreViaje)) {
-                toUpdate = v;
-                break;
-            }
-        }
-        // Actualizacion de los datos del viaje
-        if(toUpdate != null){
-            toUpdate.setDestino(viaje.getDestino());
-            toUpdate.setFechaInicio(viaje.getFechaInicio());
-            toUpdate.setFechaFin(viaje.getFechaFin());
-            toUpdate.setPresupuesto(viaje.getPresupuesto());
-            toUpdate.setCreador(viaje.getCreador());
-            return toUpdate;
+        ViajeEntity existingEntity = viajeRepository.findByNombre(nombreViaje)
+                .orElseThrow(() -> new NoSuchElementException("Viaje no encontrado"));
+
+        ViajeEntity entity = ViajeConverter.toEntity(viaje);
+        entity.setId(existingEntity.getId());
+
+        if (viaje.getCreador() != null && viaje.getCreador().getEmail() != null) {
+            UsuarioEntity creador = usuarioRepository.findByEmail(viaje.getCreador().getEmail())
+                    .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+            entity.setCreador(creador);
         } else {
-            // Error de viaje no encontrado (por nombre)
-            return null;
+            entity.setCreador(existingEntity.getCreador());
         }
+
+        return ViajeConverter.toDto(viajeRepository.save(entity));
     }
 
-    //Eliminar un viaje existente
-    public void deleteViaje (String nombreViaje){
-        Viaje toDelete = null;
-        for (Viaje v : viajesRepository) {
-            if (v.getNombre().equalsIgnoreCase(nombreViaje)) {
-                toDelete = v;
-                break;
-            }
-        }
-        if (toDelete != null) {
-            viajesRepository.remove(toDelete);
+    // Eliminar un viaje existente
+    public void deleteViaje(String nombreViaje) {
+        Optional<ViajeEntity> viaje = viajeRepository.findByNombre(nombreViaje);
+
+        if (viaje.isPresent()) {
+            viajeRepository.delete(viaje.get());
         } else {
-            throw new RuntimeException("Viaje no encontrado");
+            throw new NoSuchElementException("Viaje no encontrado");
         }
     }
 }

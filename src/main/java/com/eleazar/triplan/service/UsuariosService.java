@@ -1,64 +1,58 @@
 package com.eleazar.triplan.service;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 
-import com.eleazar.triplan.dto.Usuario;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
+import com.eleazar.triplan.dto.UsuarioDto;
+import com.eleazar.triplan.entities.UsuarioEntity;
+import com.eleazar.triplan.repository.UsuarioRepository;
+import com.eleazar.triplan.utils.ErrorMessage;
+import com.eleazar.triplan.utils.converter.UsuarioConverter;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j 
+@Service
 public class UsuariosService {
-    List<Usuario> usuariosRepository = new ArrayList<>();
+    @Autowired
+    UsuarioRepository usuariosRepository;
 
-    public Usuario getByNombre(String nombre){
-        for (Usuario u : usuariosRepository) {
-            if (u.getNombre().equalsIgnoreCase(nombre)) {
-                return u;
-            }
-        }
-        return null;
+    public UsuarioDto getByEmail(String email){
+        return UsuarioConverter.toDto(
+            usuariosRepository.findByEmail(email).orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001)));
     }
 
-    public List<Usuario> getAllUsuarios(){
-        return usuariosRepository;
+    public List<UsuarioDto> getAllUsuarios(){
+        List<UsuarioEntity> entities =  usuariosRepository.findAll();
+
+        return UsuarioConverter.toDtoList(entities);
     }
 
-    public void crearUsuario(Usuario usuario){
-        usuariosRepository.add(usuario);
+    public void crearUsuario(UsuarioDto usuario){
+        log.info( "Alta de usuario");
+        usuariosRepository.save(UsuarioConverter.toEntity(usuario));
     }
 
-    public Usuario updateUsuario(String nombreUsuario, Usuario usuario){
-        Usuario toUpdate = null;
-        for (Usuario u : usuariosRepository) {
-            if (u.getNombre().equalsIgnoreCase(nombreUsuario)) {
-                toUpdate = u;
-                break;
-            }
-        }
-
-        if (toUpdate != null) {
-            toUpdate.setAvatar(usuario.getAvatar());
-            toUpdate.setEmail(usuario.getEmail());
-            toUpdate.setFechaRegistro(usuario.getFechaRegistro());
-            toUpdate.setNombre(usuario.getNombre());
-            toUpdate.setPassword(usuario.getPassword());
-            return toUpdate;
-        }else{
-            //Error de usuario no econtrado (por nombre)
-            return null;
-        }
+    public void updateUsuario(String email, UsuarioDto usuario){
+        UsuarioEntity entity = UsuarioConverter.toEntity(usuario);
+        Long id = usuariosRepository.findByEmail(email)
+            .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001))
+            .getId();
+        entity.setId(id);
+        usuariosRepository.save(entity);
     }
 
-    public void deleteUsuario(String nombreUsuario){
-        Usuario toDelete = null;
-        for (Usuario u : usuariosRepository) {
-            if (u.getNombre().equalsIgnoreCase(nombreUsuario)) {
-               toDelete = u;
-               break; 
-            }
-        }
+    public void deleteUsuario(String email){
+        Optional<UsuarioEntity> user = usuariosRepository.findByEmail(email);
 
-        if (toDelete != null) {
-            usuariosRepository.remove(toDelete);
-        }{
-            throw new RuntimeException("Usuario no econtrado");
+        if(user.isPresent()) {
+            usuariosRepository.delete(user.get());
+        } else {
+            throw new NoSuchElementException(ErrorMessage.USER0001);
         }
     }
 }
