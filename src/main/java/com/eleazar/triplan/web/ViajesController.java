@@ -35,9 +35,9 @@ public class ViajesController {
 
     @Valid
     @GetMapping("/{email}")
-    public ResponseEntity<List<Viaje>> getViajeByUser(@PathVariable("email") String email) {
+    public ResponseEntity<List<Viaje>> getViajeByCreador(@PathVariable("email") String email) {
 
-        List<Viaje> viajes = viajesService.getViajesByUser(email);
+        List<Viaje> viajes = viajesService.getViajesByCreador(email);
 
         return ResponseEntity.status(HttpStatus.OK).body(viajes);
 
@@ -81,5 +81,12 @@ public class ViajesController {
     public ResponseEntity<Object> eliminar(@PathVariable("idViaje") String idViaje){
         viajesService.deleteViaje(idViaje);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping ("/{idViaje}/{idUsuario}/participantes")
+    public ResponseEntity<List<UsuarioDto>> getListaParticipantes(@PathVariable("idViaje") String nombreViaje,@PathVariable("idUsuario") String email) {
+
+        List<UsuarioDto> participantes = viajesService.getListaParticipantes(nombreViaje, email);
+        return ResponseEntity.ok().body(participantes);
     }
 }

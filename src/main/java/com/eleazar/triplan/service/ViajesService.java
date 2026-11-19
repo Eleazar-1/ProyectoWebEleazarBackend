@@ -1,18 +1,22 @@
 package com.eleazar.triplan.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.eleazar.triplan.dto.UsuarioDto;
 import com.eleazar.triplan.dto.Viaje;
 import com.eleazar.triplan.entities.UsuarioEntity;
 import com.eleazar.triplan.entities.ViajeEntity;
 import com.eleazar.triplan.repository.UsuarioRepository;
 import com.eleazar.triplan.repository.ViajeRepository;
 import com.eleazar.triplan.utils.ErrorMessage;
+import com.eleazar.triplan.utils.converter.UsuarioConverter;
 import com.eleazar.triplan.utils.converter.ViajeConverter;
 
 import lombok.extern.slf4j.Slf4j;
@@ -28,12 +32,7 @@ public class ViajesService {
     UsuarioRepository usuarioRepository;
 
     public Viaje getByUserAndName(String userEmail, String name) {
-        // 1- validar usuario
-        UsuarioEntity usuario = usuarioRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
-
-        // 2- recoger el id de usuario
-        Long usuarioId = usuario.getId();
+        Long usuarioId = getUsuarioId(userEmail);
 
         // 3- llamar al repository findByCreadorIdAndNombre
         ViajeEntity viaje = viajeRepository.findByCreadorIdAndNombre(usuarioId, name)
@@ -43,11 +42,10 @@ public class ViajesService {
         return ViajeConverter.toDto(viaje);
     }
 
-    public List<Viaje> getViajesByUser(String userEmail) {
-        UsuarioEntity usuario = usuarioRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+    public List<Viaje> getViajesByCreador(String userEmail) {
+        Long usuarioId = this.getUsuarioId(userEmail);
 
-        List<ViajeEntity> entities = viajeRepository.findByCreadorId(usuario.getId());
+        List<ViajeEntity> entities = viajeRepository.findByCreadorId(usuarioId);
         return ViajeConverter.toDtoList(entities);
     }
 
@@ -117,5 +115,21 @@ public class ViajesService {
         } else {
             throw new NoSuchElementException("Viaje no encontrado");
         }
+    }
+
+    public List<UsuarioDto> getListaParticipantes(String nombreViaje, String email) {
+        Long usuarioId = getUsuarioId(email);
+        ViajeEntity viaje = viajeRepository.findByCreadorIdAndNombre(usuarioId, nombreViaje)
+                .orElseThrow(() -> new NoSuchElementException("Viaje no encontrado"));
+        List<UsuarioDto> participantes = UsuarioConverter.toDtoList( new ArrayList<>(viaje.getParticipantes()));
+
+        return participantes;
+    }
+
+    private Long getUsuarioId(String email) {
+        UsuarioEntity usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+        Long usuarioId = usuario.getId();
+        return usuarioId;
     }
 }
