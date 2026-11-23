@@ -118,4 +118,32 @@ public class ViajesService {
             throw new NoSuchElementException("Viaje no encontrado");
         }
     }
+
+    // Añadir un usuario participante a un viaje existente (buscado por su ID o nombre)
+    public void addUsuarioToViaje(Long viajeId, String userEmail) {
+        log.info("Añadiendo usuario con email: {} al viaje con ID: {}", userEmail, viajeId);
+
+        // 1. Buscar el viaje
+        ViajeEntity viajeEntity = viajeRepository.findById(viajeId)
+                .orElseThrow(() -> new NoSuchElementException("Viaje no encontrado"));
+
+        // 2. Buscar el usuario que se quiere añadir
+        UsuarioEntity usuarioEntity = usuarioRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+
+        // 3. Verificar si el usuario ya forma parte del viaje (opcional pero recomendado)
+        if (ViajeEntity.getParticipantes() != null && viajeEntity.getParticipantes().contains(usuarioEntity)) {
+            throw new IllegalArgumentException("El usuario ya participa en este viaje.");
+        }
+
+        // 4. Inicializar la lista si es nula y añadir el usuario
+        if (ViajeEntity.getParticipantes() == null) {
+            viajeEntity.setParticipantes(new java.util.ArrayList<>());
+        }
+        
+        ViajeEntity.getParticipantes().add(usuarioEntity);
+
+        // 5. Guardar los cambios en el repositorio
+        viajeRepository.save(viajeEntity);
+    }
 }

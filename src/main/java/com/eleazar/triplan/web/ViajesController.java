@@ -45,13 +45,14 @@ public class ViajesController {
 
     @Valid
     @GetMapping("/consulta")
-    public ResponseEntity<Viaje> getViajeByNombre(@RequestParam("nombre") String nombreViaje, @RequestParam("user") String userEmail) {
-        log.info("Consulta un viaje. Nombre: " + nombreViaje + "; user: "+ userEmail);
+    public ResponseEntity<Viaje> getViajeByNombre(@RequestParam("nombre") String nombreViaje,
+            @RequestParam("user") String userEmail) {
+        log.info("Consulta un viaje. Nombre: " + nombreViaje + "; user: " + userEmail);
         Viaje viaje = viajesService.getByUserAndName(userEmail, nombreViaje);
         return ResponseEntity.status(HttpStatus.OK).body(viaje);
-        
+
     }
-    
+
     @Valid
     @GetMapping
     public ResponseEntity<List<Viaje>> getAllViajes() {
@@ -63,10 +64,10 @@ public class ViajesController {
     @PostMapping
     public ResponseEntity<Object> crearViaje(@RequestBody Viaje viaje) {
         log.info("crear viaje: " + viaje);
-        
+
         viajesService.crearViaje(viaje);
         return ResponseEntity.ok().build();
-        
+
     }
 
     @Valid
@@ -78,8 +79,15 @@ public class ViajesController {
 
     @Valid
     @DeleteMapping("/{idViaje}")
-    public ResponseEntity<Object> eliminar(@PathVariable("idViaje") String idViaje){
+    public ResponseEntity<Object> eliminar(@PathVariable("idViaje") String idViaje) {
         viajesService.deleteViaje(idViaje);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{viajeId}/usuarios/{email}")
+    public ResponseEntity<Object> addUserToTrip(@PathVariable("viajeId") Long viajeId,
+            @PathVariable("email") String email) {
+        ViajesService.addUsuarioToViaje(viajeId, email);
         return ResponseEntity.ok().build();
     }
 }

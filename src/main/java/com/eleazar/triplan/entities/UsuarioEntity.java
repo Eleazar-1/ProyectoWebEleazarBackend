@@ -38,4 +38,5 @@ public class UsuarioEntity {
     @Column(name = "fecha_registro", nullable = false)
     private LocalDateTime fechaRegistro;
     
+    //TODO ¿ Tu UsuarioEntity tiene una relación o campo que devuelve la lista de viajes (por ejemplo, getViajes()).?
 }

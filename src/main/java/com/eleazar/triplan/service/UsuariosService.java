@@ -8,10 +8,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.eleazar.triplan.dto.UsuarioDto;
+import com.eleazar.triplan.dto.Viaje;
 import com.eleazar.triplan.entities.UsuarioEntity;
 import com.eleazar.triplan.repository.UsuarioRepository;
 import com.eleazar.triplan.utils.ErrorMessage;
 import com.eleazar.triplan.utils.converter.UsuarioConverter;
+import com.eleazar.triplan.utils.converter.ViajeConverter;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -30,6 +32,18 @@ public class UsuariosService {
         List<UsuarioEntity> entities =  usuariosRepository.findAll();
 
         return UsuarioConverter.toDtoList(entities);
+    }
+
+    public List<Viaje> getViajesByEmail(String email) {
+        log.info("Obteniendo los viajes para el usuario con email: " + email);
+        
+        // 1. Buscamos al usuario (lanza la misma excepción si no existe)
+        UsuarioEntity usuarioEntity = usuariosRepository.findByEmail(email)
+            .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+        
+        // 2. Extraemos los viajes de la entidad y los convertimos a DTO
+        // (Asegúrate de que ViajeConverter exista o adapta la conversión según tu estructura)
+        return ViajeConverter.toDtoList(usuarioEntity.getViajes());
     }
 
     public void crearUsuario(UsuarioDto usuario){
