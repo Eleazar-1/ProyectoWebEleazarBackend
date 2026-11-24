@@ -45,13 +45,14 @@ public class ViajesController {
 
     @Valid
     @GetMapping("/consulta")
-    public ResponseEntity<Viaje> getViajeByNombre(@RequestParam("nombre") String nombreViaje, @RequestParam("user") String userEmail) {
-        log.info("Consulta un viaje. Nombre: " + nombreViaje + "; user: "+ userEmail);
+    public ResponseEntity<Viaje> getViajeByNombre(@RequestParam("nombre") String nombreViaje,
+            @RequestParam("user") String userEmail) {
+        log.info("Consulta un viaje. Nombre: " + nombreViaje + "; user: " + userEmail);
         Viaje viaje = viajesService.getByUserAndName(userEmail, nombreViaje);
         return ResponseEntity.status(HttpStatus.OK).body(viaje);
-        
+
     }
-    
+
     @Valid
     @GetMapping
     public ResponseEntity<List<Viaje>> getAllViajes() {
@@ -63,10 +64,10 @@ public class ViajesController {
     @PostMapping
     public ResponseEntity<Object> crearViaje(@RequestBody Viaje viaje) {
         log.info("crear viaje: " + viaje);
-        
+
         viajesService.crearViaje(viaje);
         return ResponseEntity.ok().build();
-        
+
     }
 
     @Valid
@@ -78,7 +79,7 @@ public class ViajesController {
 
     @Valid
     @DeleteMapping("/{idViaje}")
-    public ResponseEntity<Object> eliminar(@PathVariable("idViaje") String idViaje){
+    public ResponseEntity<Object> eliminar(@PathVariable("idViaje") String idViaje) {
         viajesService.deleteViaje(idViaje);
         return ResponseEntity.ok().build();
     }
@@ -88,5 +89,15 @@ public class ViajesController {
 
         List<UsuarioDto> participantes = viajesService.getListaParticipantes(nombreViaje, email);
         return ResponseEntity.ok().body(participantes);
+
     }
+
+    @PostMapping("/{idViaje}/{idUsuario}/participantes")
+    public ResponseEntity<Object> addUserToTrip(@PathVariable("idViaje") String viajeId,
+            @PathVariable("idUsuario") String email, @RequestBody List<String> participantes) {
+        viajesService.addUsuarioToViaje(viajeId, email, participantes);
+        return ResponseEntity.ok().build();
+    }
+
+    // @DeleteMapping("/{idViaje}/{idUsuario}/participantes/{usermail}")
 }

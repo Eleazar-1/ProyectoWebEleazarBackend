@@ -1,6 +1,7 @@
 package com.eleazar.triplan.service;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -131,5 +132,33 @@ public class ViajesService {
                 .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
         Long usuarioId = usuario.getId();
         return usuarioId;
+    }
+
+    // Añadir un usuario participante a un viaje existente (buscado por su ID o nombre)
+    public void addUsuarioToViaje(String viajeId, String creadorEmail, List<String> participantes) {
+        log.info("Añadiendo usuario con email: {} al viaje con ID: {}", creadorEmail, viajeId);
+
+        // 2. Buscar el usuario que se quiere añadir
+        UsuarioEntity creadorViaje = usuarioRepository.findByEmail(creadorEmail)
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+        // 1. Buscar el viaje
+        ViajeEntity viajeEntity = viajeRepository.findByCreadorIdAndNombre(creadorViaje.getId(), viajeId)
+                .orElseThrow(() -> new NoSuchElementException("Viaje no encontrado"));
+
+        // 4. Inicializar la lista si es nula y añadir el usuario
+        if (viajeEntity.getParticipantes() == null) {
+            viajeEntity.setParticipantes(new HashSet<>());
+        }
+        for( String participante : participantes){
+            if(participante.equals(creadorViaje.getEmail())){
+                continue;
+            }
+            UsuarioEntity usuarioParticipante = usuarioRepository.findByEmail(participante)
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+            viajeEntity.getParticipantes().add(usuarioParticipante);
+        }
+
+        // 5. Guardar los cambios en el repositorio
+        viajeRepository.save(viajeEntity);
     }
 }

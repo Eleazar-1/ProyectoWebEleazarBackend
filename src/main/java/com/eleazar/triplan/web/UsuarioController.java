@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.eleazar.triplan.dto.UsuarioDto;
+import com.eleazar.triplan.dto.Viaje;
 import com.eleazar.triplan.service.UsuariosService;
 
 import jakarta.validation.Valid;
@@ -67,6 +68,13 @@ public class UsuarioController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
+    }
+
+    @GetMapping("/{email}/viajes")
+    public ResponseEntity<List<Viaje>> getViajesByUsuarioEmail(@PathVariable("email") String email) {
+        log.info("Obteniendo viajes para el usuario con email: " + email);
+        List<Viaje> viajes = usuariosService.getViajesByEmail(email);
+        return ResponseEntity.status(HttpStatus.OK).body(viajes);
     }
 } 
     
