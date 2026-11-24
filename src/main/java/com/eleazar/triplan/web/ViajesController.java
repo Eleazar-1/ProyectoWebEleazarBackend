@@ -100,4 +100,13 @@ public class ViajesController {
     }
 
     // @DeleteMapping("/{idViaje}/{idUsuario}/participantes/{usermail}")
+    @DeleteMapping("/{idViaje}/{idUsuario}/participantes/{usermail}")
+    public ResponseEntity<Object> removeUserFromTrip(
+            @PathVariable("idViaje") String viajeId,
+            @PathVariable("idUsuario") String email, 
+            @PathVariable("usermail") String userMailToRemove) {
+        
+        viajesService.removeUsuarioFromViaje(viajeId, email, userMailToRemove);
+        return ResponseEntity.ok().build();
+    }
 }

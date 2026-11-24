@@ -161,4 +161,27 @@ public class ViajesService {
         // 5. Guardar los cambios en el repositorio
         viajeRepository.save(viajeEntity);
     }
+
+    // Eliminar un usuario participante de un viaje existente
+    public void removeUsuarioFromViaje(String viajeId, String creadorEmail, String userMailToRemove) {
+        log.info("Eliminando usuario con email: {} del viaje con ID/nombre: {}", userMailToRemove, viajeId);
+
+        // 1. Buscar el usuario creador/dueño del viaje
+        UsuarioEntity creadorViaje = usuarioRepository.findByEmail(creadorEmail)
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+
+        // 2. Buscar el viaje asociado al creador
+        ViajeEntity viajeEntity = viajeRepository.findByCreadorIdAndNombre(creadorViaje.getId(), viajeId)
+                .orElseThrow(() -> new NoSuchElementException("Viaje no encontrado"));
+
+        // 3. Buscar el usuario participante que se desea eliminar
+        UsuarioEntity usuarioParticipante = usuarioRepository.findByEmail(userMailToRemove)
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+
+        // 4. Si la lista de participantes existe, se remueve el usuario y se guardan los cambios
+        if (viajeEntity.getParticipantes() != null) {
+            viajeEntity.getParticipantes().remove(usuarioParticipante);
+            viajeRepository.save(viajeEntity);
+        }
+    }
 }
