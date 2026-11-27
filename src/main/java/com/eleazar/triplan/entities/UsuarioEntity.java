@@ -14,6 +14,7 @@ import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Table( name = "usuario")
@@ -32,6 +33,7 @@ public class UsuarioEntity {
     @Column(name = "email", nullable = false, length = 150, unique = true)
     private String email;
  
+    @ToString.Exclude
     @Column(name = "password", nullable = false, length = 255)
     private String contrasena;
  

@@ -4,11 +4,14 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.eleazar.triplan.dto.LoginRequestDto;
 import com.eleazar.triplan.dto.UsuarioDto;
 import com.eleazar.triplan.dto.Viaje;
 import com.eleazar.triplan.entities.UsuarioEntity;
+import com.eleazar.triplan.exception.UnauthorizedException;
 import com.eleazar.triplan.repository.UsuarioRepository;
 import com.eleazar.triplan.utils.ErrorMessage;
 import com.eleazar.triplan.utils.converter.UsuarioConverter;
@@ -22,9 +25,37 @@ public class UsuariosService {
     @Autowired
     UsuarioRepository usuariosRepository;
 
+    private final PasswordEncoder passwordEncoder;
+    private final String hashFicticio;
+
+    public UsuariosService(PasswordEncoder passwordEncoder) {
+        this.passwordEncoder = passwordEncoder;
+        this.hashFicticio = passwordEncoder.encode("hash-ficticio-para-usuarios-inexistentes");
+    }
+
     public UsuarioDto getByEmail(String email){
         return UsuarioConverter.toDto(
             usuariosRepository.findByEmail(email).orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001)));
+    }
+
+    /**
+     * Comprueba las credenciales. Si el usuario no existe o la contraseña no
+     * coincide se lanza la misma excepción con el mismo mensaje, para no
+     * revelar qué emails están registrados.
+     */
+    public void login(LoginRequestDto login) {
+        Optional<UsuarioEntity> usuario = usuariosRepository.findByEmail(login.getEmail());
+
+        // Si el usuario no existe se compara igualmente contra un hash ficticio para
+        // que la respuesta tarde lo mismo y no se pueda deducir si el email existe
+        String hashGuardado = usuario.map(UsuarioEntity::getContrasena).orElse(hashFicticio);
+        boolean passwordOk = passwordEncoder.matches(login.getPassword(), hashGuardado);
+
+        if (usuario.isEmpty() || !passwordOk) {
+            log.info("Intento de login fallido");
+            throw new UnauthorizedException(ErrorMessage.AUTH0001);
+        }
+        log.info("Login correcto");
     }
 
     public List<UsuarioDto> getAllUsuarios(){
@@ -49,15 +80,23 @@ public class UsuariosService {
 
     public void crearUsuario(UsuarioDto usuario){
         log.info( "Alta de usuario");
-        usuariosRepository.save(UsuarioConverter.toEntity(usuario));
+        UsuarioEntity entity = UsuarioConverter.toEntity(usuario);
+        entity.setContrasena(passwordEncoder.encode(usuario.getPassword()));
+        usuariosRepository.save(entity);
     }
 
     public void updateUsuario(String email, UsuarioDto usuario){
+        UsuarioEntity existente = usuariosRepository.findByEmail(email)
+            .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
         UsuarioEntity entity = UsuarioConverter.toEntity(usuario);
-        Long id = usuariosRepository.findByEmail(email)
-            .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001))
-            .getId();
-        entity.setId(id);
+        entity.setId(existente.getId());
+
+        // Si no se envía contraseña se conserva la actual (el cliente ya no la recibe en los GET)
+        if (usuario.getPassword() == null || usuario.getPassword().isBlank()) {
+            entity.setContrasena(existente.getContrasena());
+        } else {
+            entity.setContrasena(passwordEncoder.encode(usuario.getPassword()));
+        }
         usuariosRepository.save(entity);
     }
 

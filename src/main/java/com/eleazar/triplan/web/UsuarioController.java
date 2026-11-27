@@ -3,6 +3,7 @@ package com.eleazar.triplan.web;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.eleazar.triplan.dto.LoginRequestDto;
 import com.eleazar.triplan.dto.UsuarioDto;
 import com.eleazar.triplan.dto.Viaje;
 import com.eleazar.triplan.service.UsuariosService;
@@ -51,6 +52,13 @@ public class UsuarioController {
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body(e.getMessage());
         }
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<Void> login(@Valid @RequestBody LoginRequestDto login) {
+        // Si las credenciales no son válidas el servicio lanza UnauthorizedException -> 401
+        usuariosService.login(login);
+        return ResponseEntity.ok().build();
     }
 
     @PutMapping("/{email}")
