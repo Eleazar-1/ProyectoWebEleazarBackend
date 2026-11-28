@@ -14,7 +14,7 @@ spring:
     locations: classpath:db/migration
 
 server:
-  port: 8085
+  port: 8086
   servlet:
     context-path: /triplan
 

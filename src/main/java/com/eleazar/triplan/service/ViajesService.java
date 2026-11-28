@@ -5,9 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
-import java.util.Set;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.eleazar.triplan.dto.UsuarioDto;
@@ -26,11 +24,13 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class ViajesService {
 
-    @Autowired
-    ViajeRepository viajeRepository;
+    private final ViajeRepository viajeRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    @Autowired
-    UsuarioRepository usuarioRepository;
+    public ViajesService(ViajeRepository viajeRepository, UsuarioRepository usuarioRepository) {
+        this.viajeRepository = viajeRepository;
+        this.usuarioRepository = usuarioRepository;
+    }
 
     public Viaje getByUserAndName(String userEmail, String name) {
         Long usuarioId = getUsuarioId(userEmail);
@@ -166,12 +166,8 @@ public class ViajesService {
     public void removeUsuarioFromViaje(String viajeId, String creadorEmail, String userMailToRemove) {
         log.info("Eliminando usuario con email: {} del viaje con ID/nombre: {}", userMailToRemove, viajeId);
 
-        // 1. Buscar el usuario creador/dueño del viaje
-        UsuarioEntity creadorViaje = usuarioRepository.findByEmail(creadorEmail)
-                .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
-
         // 2. Buscar el viaje asociado al creador
-        ViajeEntity viajeEntity = viajeRepository.findByCreadorIdAndNombre(creadorViaje.getId(), viajeId)
+        ViajeEntity viajeEntity = viajeRepository.findByCreadorIdAndNombre(this.getUsuarioId(creadorEmail), viajeId)
                 .orElseThrow(() -> new NoSuchElementException("Viaje no encontrado"));
 
         // 3. Buscar el usuario participante que se desea eliminar
@@ -180,6 +176,9 @@ public class ViajesService {
 
         // 4. Si la lista de participantes existe, se remueve el usuario y se guardan los cambios
         if (viajeEntity.getParticipantes() != null) {
+            if(!viajeEntity.getParticipantes().stream().anyMatch(u -> u.equals(usuarioParticipante))) {
+                throw new NoSuchElementException(ErrorMessage.USER0002);
+            }
             viajeEntity.getParticipantes().remove(usuarioParticipante);
             viajeRepository.save(viajeEntity);
         }

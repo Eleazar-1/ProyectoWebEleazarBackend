@@ -13,7 +13,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,8 +26,11 @@ import org.springframework.web.bind.annotation.PutMapping;
 @RequestMapping("/usuario")
 @Slf4j
 public class UsuarioController {
-    @Autowired 
-    UsuariosService usuariosService;
+    private final UsuariosService usuariosService;
+
+    public UsuarioController(UsuariosService usuariosService) {
+        this.usuariosService = usuariosService;
+    }
 
     @GetMapping("/{email}")
     public ResponseEntity<UsuarioDto> getUsuarioByEmail(@PathVariable("email") String email) {

@@ -1,8 +1,6 @@
 package com.eleazar.triplan.dto;
 import java.time.LocalDateTime;
 
-import lombok.Data;
-
 public class Votacion {
     private String pregunta;
     private LocalDateTime fechaInicio;

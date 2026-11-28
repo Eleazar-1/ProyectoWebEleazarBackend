@@ -1,9 +1,9 @@
 package com.eleazar.triplan.service;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -22,13 +22,12 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j 
 @Service
 public class UsuariosService {
-    @Autowired
-    UsuarioRepository usuariosRepository;
-
+    private final UsuarioRepository usuariosRepository;
     private final PasswordEncoder passwordEncoder;
     private final String hashFicticio;
 
-    public UsuariosService(PasswordEncoder passwordEncoder) {
+    public UsuariosService(UsuarioRepository usuariosRepository, PasswordEncoder passwordEncoder) {
+        this.usuariosRepository = usuariosRepository;
         this.passwordEncoder = passwordEncoder;
         this.hashFicticio = passwordEncoder.encode("hash-ficticio-para-usuarios-inexistentes");
     }
@@ -82,6 +81,7 @@ public class UsuariosService {
         log.info( "Alta de usuario");
         UsuarioEntity entity = UsuarioConverter.toEntity(usuario);
         entity.setContrasena(passwordEncoder.encode(usuario.getPassword()));
+        entity.setFechaRegistro(LocalDateTime.now());
         usuariosRepository.save(entity);
     }
 

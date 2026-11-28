@@ -2,8 +2,6 @@ package com.eleazar.triplan.dto;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-import lombok.Data;
-
 public class Actividad {
     private String titulo;
     private String discripcion;

@@ -2,8 +2,6 @@ package com.eleazar.triplan.dto;
 
 import java.time.LocalDate;
 
-import lombok.Data;
-
 public class Gasto {
     private String concepto;
     private double cantidad;
