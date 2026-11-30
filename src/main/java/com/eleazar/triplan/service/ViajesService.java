@@ -1,5 +1,6 @@
 package com.eleazar.triplan.service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -7,6 +8,7 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.eleazar.triplan.dto.UsuarioDto;
 import com.eleazar.triplan.dto.Viaje;
@@ -88,34 +90,38 @@ public class ViajesService {
         return ViajeConverter.toDtoList(entities);
     }
 
-    // Actualizar un viaje existente
+    // Actualizar un viaje existente (acotado por creador; conserva creador y participantes)
+    @Transactional
     public Viaje updateViaje(String nombreViaje, Viaje viaje) {
-        ViajeEntity existingEntity = viajeRepository.findByNombre(nombreViaje)
-                .orElseThrow(() -> new NoSuchElementException("Viaje no encontrado"));
+        UsuarioDto creadorDto = viaje != null ? viaje.getCreador() : null;
+        ViajeEntity existingEntity = buscarViaje(nombreViaje,
+                creadorDto != null ? creadorDto.getEmail() : null);
 
-        ViajeEntity entity = ViajeConverter.toEntity(viaje);
-        entity.setId(existingEntity.getId());
+        // Modificamos la entidad gestionada: así no se tocan creador ni participantes.
+        existingEntity.setNombre(viaje.getNombre());
+        existingEntity.setDestino(viaje.getDestino());
+        existingEntity.setFechaInicio(viaje.getFechaInicio());
+        existingEntity.setFechaFin(viaje.getFechaFin());
+        existingEntity.setPresupuesto(BigDecimal.valueOf(viaje.getPresupuesto()));
 
-        if (viaje.getCreador() != null && viaje.getCreador().getEmail() != null) {
-            UsuarioEntity creador = usuarioRepository.findByEmail(viaje.getCreador().getEmail())
-                    .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
-            entity.setCreador(creador);
-        } else {
-            entity.setCreador(existingEntity.getCreador());
-        }
-
-        return ViajeConverter.toDto(viajeRepository.save(entity));
+        return ViajeConverter.toDto(viajeRepository.save(existingEntity));
     }
 
-    // Eliminar un viaje existente
-    public void deleteViaje(String nombreViaje) {
-        Optional<ViajeEntity> viaje = viajeRepository.findByNombre(nombreViaje);
+    // Eliminar un viaje existente (acotado por creador)
+    public void deleteViaje(String nombreViaje, String creadorEmail) {
+        viajeRepository.delete(buscarViaje(nombreViaje, creadorEmail));
+    }
 
-        if (viaje.isPresent()) {
-            viajeRepository.delete(viaje.get());
-        } else {
-            throw new NoSuchElementException("Viaje no encontrado");
+    /** Busca un viaje por nombre, acotando por creador si se indica su email. */
+    private ViajeEntity buscarViaje(String nombreViaje, String creadorEmail) {
+        if (creadorEmail != null && !creadorEmail.isBlank()) {
+            UsuarioEntity creador = usuarioRepository.findByEmail(creadorEmail)
+                    .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
+            return viajeRepository.findByCreadorIdAndNombre(creador.getId(), nombreViaje)
+                    .orElseThrow(() -> new NoSuchElementException("Viaje no encontrado"));
         }
+        return viajeRepository.findByNombre(nombreViaje)
+                .orElseThrow(() -> new NoSuchElementException("Viaje no encontrado"));
     }
 
     public List<UsuarioDto> getListaParticipantes(String nombreViaje, String email) {

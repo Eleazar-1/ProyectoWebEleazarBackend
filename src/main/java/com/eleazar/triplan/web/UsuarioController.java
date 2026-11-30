@@ -47,13 +47,10 @@ public class UsuarioController {
     @PostMapping()
     public ResponseEntity<Object> crearUsuario(@Valid @RequestBody UsuarioDto usuario) {
         log.info("Crear usuario: "+usuario);
-        try {
-            usuariosService.crearUsuario(usuario);
-            return ResponseEntity.ok().build();
-            // ¿Se puede saber la excepcion exacta?
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body(e.getMessage());
-        }
+        // Si el email ya existe, el save lanza DataIntegrityViolationException,
+        // que gestiona el GlobalExceptionHandler (-> 409 Conflict).
+        usuariosService.crearUsuario(usuario);
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/login")

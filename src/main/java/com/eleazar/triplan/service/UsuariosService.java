@@ -1,4 +1,5 @@
 package com.eleazar.triplan.service;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -6,6 +7,7 @@ import java.util.Optional;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.eleazar.triplan.dto.LoginRequestDto;
 import com.eleazar.triplan.dto.UsuarioDto;
@@ -83,21 +85,23 @@ public class UsuariosService {
         entity.setContrasena(passwordEncoder.encode(usuario.getPassword()));
         entity.setFechaRegistro(LocalDateTime.now());
         usuariosRepository.save(entity);
+        
     }
 
+    @Transactional
     public void updateUsuario(String email, UsuarioDto usuario){
         UsuarioEntity existente = usuariosRepository.findByEmail(email)
             .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
-        UsuarioEntity entity = UsuarioConverter.toEntity(usuario);
-        entity.setId(existente.getId());
 
-        // Si no se envía contraseña se conserva la actual (el cliente ya no la recibe en los GET)
-        if (usuario.getPassword() == null || usuario.getPassword().isBlank()) {
-            entity.setContrasena(existente.getContrasena());
-        } else {
-            entity.setContrasena(passwordEncoder.encode(usuario.getPassword()));
+        // Modificamos la entidad gestionada: email y fechaRegistro se conservan.
+        existente.setNombre(usuario.getNombre());
+        existente.setAvatar(usuario.getAvatar());
+
+        // La contraseña solo cambia si se envía una nueva.
+        if (usuario.getPassword() != null && !usuario.getPassword().isBlank()) {
+            existente.setContrasena(passwordEncoder.encode(usuario.getPassword()));
         }
-        usuariosRepository.save(entity);
+        usuariosRepository.save(existente);
     }
 
     public void deleteUsuario(String email){

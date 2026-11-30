@@ -10,12 +10,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.eleazar.triplan.dto.UsuarioDto;
 import com.eleazar.triplan.dto.Viaje;
+import com.eleazar.triplan.service.PermisoService;
 import com.eleazar.triplan.service.ViajesService;
 
 import jakarta.validation.Valid;
@@ -27,9 +29,11 @@ import lombok.extern.slf4j.Slf4j;
 public class ViajesController {
 
     private final ViajesService viajesService;
+    private final PermisoService permisoService;
 
-    public ViajesController(ViajesService viajesService) {
+    public ViajesController(ViajesService viajesService, PermisoService permisoService) {
         this.viajesService = viajesService;
+        this.permisoService = permisoService;
     }
 
     @Valid
@@ -71,15 +75,21 @@ public class ViajesController {
 
     @Valid
     @PutMapping("/{idViaje}")
-    public ResponseEntity<Object> actualizar(@PathVariable("idViaje") String idViaje, @RequestBody Viaje viaje) {
+    public ResponseEntity<Object> actualizar(@PathVariable("idViaje") String idViaje, @RequestBody Viaje viaje,
+            @RequestHeader(value = "X-Usuario", required = false) String actor) {
+        String creadorEmail = viaje.getCreador() != null ? viaje.getCreador().getEmail() : null;
+        permisoService.exigirEditor(idViaje, creadorEmail, actor);
         Viaje updated = viajesService.updateViaje(idViaje, viaje);
         return ResponseEntity.ok().body(updated);
     }
 
     @Valid
     @DeleteMapping("/{idViaje}")
-    public ResponseEntity<Object> eliminar(@PathVariable("idViaje") String idViaje) {
-        viajesService.deleteViaje(idViaje);
+    public ResponseEntity<Object> eliminar(@PathVariable("idViaje") String idViaje,
+            @RequestParam(value = "creador", required = false) String creadorEmail,
+            @RequestHeader(value = "X-Usuario", required = false) String actor) {
+        permisoService.exigirOrganizador(idViaje, creadorEmail, actor);
+        viajesService.deleteViaje(idViaje, creadorEmail);
         return ResponseEntity.ok().build();
     }
 
@@ -93,18 +103,20 @@ public class ViajesController {
 
     @PostMapping("/{idViaje}/{idUsuario}/participantes")
     public ResponseEntity<Object> addUserToTrip(@PathVariable("idViaje") String viajeId,
-            @PathVariable("idUsuario") String email, @RequestBody List<String> participantes) {
+            @PathVariable("idUsuario") String email, @RequestBody List<String> participantes,
+            @RequestHeader(value = "X-Usuario", required = false) String actor) {
+        permisoService.exigirEditor(viajeId, email, actor);
         viajesService.addUsuarioToViaje(viajeId, email, participantes);
         return ResponseEntity.ok().build();
     }
 
-    // @DeleteMapping("/{idViaje}/{idUsuario}/participantes/{usermail}")
     @DeleteMapping("/{idViaje}/{idUsuario}/participantes/{usermail}")
     public ResponseEntity<Object> removeUserFromTrip(
             @PathVariable("idViaje") String viajeId,
-            @PathVariable("idUsuario") String email, 
-            @PathVariable("usermail") String userMailToRemove) {
-        
+            @PathVariable("idUsuario") String email,
+            @PathVariable("usermail") String userMailToRemove,
+            @RequestHeader(value = "X-Usuario", required = false) String actor) {
+        permisoService.exigirEditor(viajeId, email, actor);
         viajesService.removeUsuarioFromViaje(viajeId, email, userMailToRemove);
         return ResponseEntity.ok().build();
     }
