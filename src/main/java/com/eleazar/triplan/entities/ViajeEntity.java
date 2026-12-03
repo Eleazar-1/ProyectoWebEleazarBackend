@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 import java.math.BigDecimal;
 
 @Entity
@@ -40,4 +42,15 @@ public class ViajeEntity {
     @JoinColumn(name = "creador_id")
     private UsuarioEntity creador;
 
+    @ManyToMany
+    @JoinTable(
+        name = "viaje_participante",
+        joinColumns = @JoinColumn(name = "id_viaje"),
+        inverseJoinColumns = @JoinColumn(name = "id_usuario"),
+        uniqueConstraints = @UniqueConstraint(
+            name = "uk_viaje_participante",
+            columnNames = {"id_viaje", "id_usuario"}
+        )
+    )
+    private Set<UsuarioEntity> participantes = new HashSet<>();
 }

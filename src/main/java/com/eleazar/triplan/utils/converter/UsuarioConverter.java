@@ -21,7 +21,7 @@ public abstract class UsuarioConverter {
     public static UsuarioDto toDto(UsuarioEntity entity) {
         UsuarioDto dto = new UsuarioDto();
         dto.setNombre(entity.getNombre());
-        dto.setPassword(entity.getContrasena());
+        // La contraseña (hash) no se copia al DTO: nunca sale de la capa de persistencia
         dto.setEmail(entity.getEmail());
         dto.setFechaRegistro(entity.getFechaRegistro());
         dto.setAvatar(entity.getAvatar());
