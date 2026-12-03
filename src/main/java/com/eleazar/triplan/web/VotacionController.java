@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -44,7 +44,7 @@ public class VotacionController {
     @PostMapping
     public ResponseEntity<Object> crear(@PathVariable("nombre") String nombre,
             @PathVariable("creadorEmail") String creadorEmail,
-            @RequestHeader(value = "X-Usuario", required = false) String actor, @Valid @RequestBody Votacion votacion) {
+            @AuthenticationPrincipal String actor, @Valid @RequestBody Votacion votacion) {
         permisoService.exigirEditor(nombre, creadorEmail, actor);
         votacionService.crear(nombre, creadorEmail, votacion);
         return ResponseEntity.ok().build();
@@ -54,7 +54,7 @@ public class VotacionController {
     @PostMapping("/{id}/votar")
     public ResponseEntity<Object> votar(@PathVariable("nombre") String nombre,
             @PathVariable("creadorEmail") String creadorEmail, @PathVariable("id") Long id,
-            @RequestHeader(value = "X-Usuario", required = false) String actor,
+            @AuthenticationPrincipal String actor,
             @RequestParam("votante") String votante, @RequestParam("aFavor") boolean aFavor) {
         permisoService.exigirViajero(nombre, creadorEmail, actor);
         votacionService.votar(nombre, creadorEmail, id, votante, aFavor);
@@ -65,7 +65,7 @@ public class VotacionController {
     @PostMapping("/{id}/convertir")
     public ResponseEntity<Object> convertir(@PathVariable("nombre") String nombre,
             @PathVariable("creadorEmail") String creadorEmail, @PathVariable("id") Long id,
-            @RequestHeader(value = "X-Usuario", required = false) String actor) {
+            @AuthenticationPrincipal String actor) {
         permisoService.exigirEditor(nombre, creadorEmail, actor);
         votacionService.convertirEnActividad(nombre, creadorEmail, id);
         return ResponseEntity.ok().build();
@@ -74,7 +74,7 @@ public class VotacionController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Object> eliminar(@PathVariable("nombre") String nombre,
             @PathVariable("creadorEmail") String creadorEmail, @PathVariable("id") Long id,
-            @RequestHeader(value = "X-Usuario", required = false) String actor) {
+            @AuthenticationPrincipal String actor) {
         permisoService.exigirEditor(nombre, creadorEmail, actor);
         votacionService.eliminar(nombre, creadorEmail, id);
         return ResponseEntity.ok().build();

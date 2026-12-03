@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.eleazar.triplan.dto.InvitacionDto;
@@ -34,7 +34,7 @@ public class InvitacionController {
     @PostMapping("/viaje/{nombreViaje}/{creadorEmail}/invitar")
     public ResponseEntity<Object> invitar(@PathVariable("nombreViaje") String nombreViaje,
             @PathVariable("creadorEmail") String creadorEmail,
-            @RequestHeader(value = "X-Usuario", required = false) String actor, @RequestBody List<String> emails) {
+            @AuthenticationPrincipal String actor, @RequestBody List<String> emails) {
         permisoService.exigirEditor(nombreViaje, creadorEmail, actor);
         invitacionService.invitar(nombreViaje, creadorEmail, emails);
         return ResponseEntity.ok().build();

@@ -1,0 +1,12 @@
+# No enviar al contexto de build lo que no hace falta (build más rápido y ligero)
+target/
+.git/
+.gitignore
+*.md
+.vscode/
+.idea/
+*.iml
+openapi.json
+compose.yml
+Dockerfile
+.dockerignore
