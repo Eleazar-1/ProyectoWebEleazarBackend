@@ -26,9 +26,5 @@ public class UsuarioDto {
     private String password;
     private String avatar;
     private LocalDateTime fechaRegistro;
-    // Código de verificación de email (solo en el alta; no se devuelve).
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    @ToString.Exclude
-    private String codigo;
 
 }

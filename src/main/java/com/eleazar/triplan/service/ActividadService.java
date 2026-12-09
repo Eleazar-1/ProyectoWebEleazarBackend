@@ -41,6 +41,7 @@ public class ActividadService {
     }
 
     public void crear(String nombreViaje, String creadorEmail, Actividad dto) {
+        log.info("Nueva actividad en el viaje '{}' (creador {})", nombreViaje, creadorEmail);
         ViajeEntity viaje = buscarViaje(nombreViaje, creadorEmail);
         ActividadEntity entity = ActividadConverter.toEntity(dto);
         entity.setViaje(viaje);
@@ -50,6 +51,7 @@ public class ActividadService {
     /** Actualiza una actividad existente (conserva viaje y quién la creó). */
     @Transactional
     public void actualizar(String nombreViaje, String creadorEmail, Long actividadId, Actividad dto) {
+        log.info("Actualizando actividad {} del viaje '{}'", actividadId, nombreViaje);
         ViajeEntity viaje = buscarViaje(nombreViaje, creadorEmail);
         ActividadEntity actividad = actividadRepository.findById(actividadId)
                 .orElseThrow(() -> new NoSuchElementException("Actividad no encontrada"));
@@ -73,6 +75,7 @@ public class ActividadService {
     }
 
     public void eliminar(String nombreViaje, String creadorEmail, Long actividadId) {
+        log.info("Eliminando actividad {} del viaje '{}'", actividadId, nombreViaje);
         ViajeEntity viaje = buscarViaje(nombreViaje, creadorEmail);
         ActividadEntity actividad = actividadRepository.findById(actividadId)
                 .orElseThrow(() -> new NoSuchElementException("Actividad no encontrada"));

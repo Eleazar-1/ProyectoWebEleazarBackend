@@ -93,6 +93,7 @@ public class ViajesService {
     // Actualizar un viaje existente (acotado por creador; conserva creador y participantes)
     @Transactional
     public Viaje updateViaje(String nombreViaje, Viaje viaje) {
+        log.info("Actualizando viaje '{}'", nombreViaje);
         UsuarioDto creadorDto = viaje != null ? viaje.getCreador() : null;
         ViajeEntity existingEntity = buscarViaje(nombreViaje,
                 creadorDto != null ? creadorDto.getEmail() : null);
@@ -109,6 +110,7 @@ public class ViajesService {
 
     // Eliminar un viaje existente (acotado por creador)
     public void deleteViaje(String nombreViaje, String creadorEmail) {
+        log.info("Eliminando viaje '{}' (creador {})", nombreViaje, creadorEmail);
         viajeRepository.delete(buscarViaje(nombreViaje, creadorEmail));
     }
 

@@ -65,6 +65,7 @@ public class VotacionService {
     }
 
     public void crear(String nombreViaje, String creadorEmail, Votacion dto) {
+        log.info("Nueva votación en el viaje '{}'", nombreViaje);
         ViajeEntity viaje = buscarViaje(nombreViaje, creadorEmail);
         VotacionEntity entity = VotacionConverter.toEntity(dto);
         entity.setViaje(viaje);
@@ -74,6 +75,8 @@ public class VotacionService {
     /** Un viajero (organizador o participante) vota a favor o en contra. */
     @Transactional
     public void votar(String nombreViaje, String creadorEmail, Long votacionId, String votanteEmail, boolean aFavor) {
+        log.info("Voto {} en la votación {} (viaje '{}') de {}",
+                aFavor ? "a favor" : "en contra", votacionId, nombreViaje, votanteEmail);
         ViajeEntity viaje = buscarViaje(nombreViaje, creadorEmail);
         VotacionEntity votacion = buscarVotacionDeViaje(votacionId, viaje);
 
@@ -96,6 +99,7 @@ public class VotacionService {
     /** El organizador convierte una votación ganadora en una actividad del itinerario. */
     @Transactional
     public void convertirEnActividad(String nombreViaje, String creadorEmail, Long votacionId) {
+        log.info("Convirtiendo la votación {} en actividad (viaje '{}')", votacionId, nombreViaje);
         ViajeEntity viaje = buscarViaje(nombreViaje, creadorEmail);
         VotacionEntity votacion = buscarVotacionDeViaje(votacionId, viaje);
 
@@ -107,6 +111,7 @@ public class VotacionService {
     }
 
     public void eliminar(String nombreViaje, String creadorEmail, Long votacionId) {
+        log.info("Eliminando la votación {} del viaje '{}'", votacionId, nombreViaje);
         ViajeEntity viaje = buscarViaje(nombreViaje, creadorEmail);
         votacionRepository.delete(buscarVotacionDeViaje(votacionId, viaje));
     }
