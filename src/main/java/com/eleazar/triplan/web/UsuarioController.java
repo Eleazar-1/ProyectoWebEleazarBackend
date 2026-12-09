@@ -50,7 +50,7 @@ public class UsuarioController {
 
     @PostMapping()
     public ResponseEntity<Object> crearUsuario(@Valid @RequestBody UsuarioDto usuario) {
-        log.info("Crear usuario: "+usuario);
+        log.info("Intento de registro: {}", usuario.getEmail());
         // Si el email ya existe, el save lanza DataIntegrityViolationException,
         // que gestiona el GlobalExceptionHandler (-> 409 Conflict).
         usuariosService.crearUsuario(usuario);
@@ -59,6 +59,7 @@ public class UsuarioController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDto> login(@Valid @RequestBody LoginRequestDto login) {
+        log.info("Intento de inicio de sesión: {}", login.getEmail());
         // Si las credenciales no son válidas el servicio lanza UnauthorizedException -> 401
         usuariosService.login(login);
         // Credenciales correctas: emitimos un token JWT y devolvemos los datos de sesión.

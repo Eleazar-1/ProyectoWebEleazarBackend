@@ -53,10 +53,10 @@ public class UsuariosService {
         boolean passwordOk = passwordEncoder.matches(login.getPassword(), hashGuardado);
 
         if (usuario.isEmpty() || !passwordOk) {
-            log.info("Intento de login fallido");
+            log.warn("Inicio de sesión fallido para {}", login.getEmail());
             throw new UnauthorizedException(ErrorMessage.AUTH0001);
         }
-        log.info("Login correcto");
+        log.info("Inicio de sesión correcto: {}", login.getEmail());
     }
 
     public List<UsuarioDto> getAllUsuarios(){
