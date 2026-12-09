@@ -40,7 +40,7 @@ public class SecurityConfig {
                         // Las peticiones de comprobación previa (CORS) deben pasar siempre.
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         // Endpoints públicos: registro, login y código de verificación.
-                        .requestMatchers(HttpMethod.POST, "/usuario", "/usuario/login", "/usuario/codigo").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/usuario", "/usuario/login").permitAll()
                         // El resto requiere estar autenticado.
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e.authenticationEntryPoint(

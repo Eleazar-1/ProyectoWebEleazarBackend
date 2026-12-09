@@ -44,6 +44,7 @@ public class InvitacionService {
      */
     @Transactional
     public void invitar(String nombreViaje, String creadorEmail, List<String> emails) {
+        log.info("Invitando {} correo(s) al viaje '{}'", emails == null ? 0 : emails.size(), nombreViaje);
         UsuarioEntity creador = usuarioRepository.findByEmail(creadorEmail)
                 .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
 
@@ -84,6 +85,7 @@ public class InvitacionService {
     /** El usuario acepta: pasa a ser participante del viaje y se borra la invitación. */
     @Transactional
     public void aceptar(String email, Long invitacionId) {
+        log.info("Usuario {} acepta la invitación {}", email, invitacionId);
         InvitacionEntity invitacion = buscarInvitacionDeUsuario(email, invitacionId);
 
         ViajeEntity viaje = invitacion.getViaje();
@@ -102,6 +104,7 @@ public class InvitacionService {
     /** El usuario deniega: se borra la invitación. */
     @Transactional
     public void rechazar(String email, Long invitacionId) {
+        log.info("Usuario {} rechaza la invitación {}", email, invitacionId);
         invitacionRepository.delete(buscarInvitacionDeUsuario(email, invitacionId));
     }
 

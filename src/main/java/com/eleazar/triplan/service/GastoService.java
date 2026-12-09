@@ -40,6 +40,7 @@ public class GastoService {
     }
 
     public void crear(String nombreViaje, String creadorEmail, Gasto dto) {
+        log.info("Nuevo gasto en el viaje '{}' (creador {})", nombreViaje, creadorEmail);
         ViajeEntity viaje = buscarViaje(nombreViaje, creadorEmail);
         GastoEntity entity = GastoConverter.toEntity(dto);
         entity.setViaje(viaje);
@@ -47,6 +48,7 @@ public class GastoService {
     }
 
     public void eliminar(String nombreViaje, String creadorEmail, Long gastoId) {
+        log.info("Eliminando gasto {} del viaje '{}'", gastoId, nombreViaje);
         ViajeEntity viaje = buscarViaje(nombreViaje, creadorEmail);
         GastoEntity gasto = gastoRepository.findById(gastoId)
                 .orElseThrow(() -> new NoSuchElementException("Gasto no encontrado"));

@@ -80,7 +80,7 @@ public class UsuariosService {
     }
 
     public void crearUsuario(UsuarioDto usuario){
-        log.info( "Alta de usuario");
+        log.info("Alta de usuario: {}", usuario.getEmail());
         UsuarioEntity entity = UsuarioConverter.toEntity(usuario);
         entity.setContrasena(passwordEncoder.encode(usuario.getPassword()));
         entity.setFechaRegistro(LocalDateTime.now());
@@ -90,6 +90,7 @@ public class UsuariosService {
 
     @Transactional
     public void updateUsuario(String email, UsuarioDto usuario){
+        log.info("Actualizando usuario {}", email);
         UsuarioEntity existente = usuariosRepository.findByEmail(email)
             .orElseThrow(() -> new NoSuchElementException(ErrorMessage.USER0001));
 
@@ -105,6 +106,7 @@ public class UsuariosService {
     }
 
     public void deleteUsuario(String email){
+        log.info("Eliminando usuario {}", email);
         Optional<UsuarioEntity> user = usuariosRepository.findByEmail(email);
 
         if(user.isPresent()) {

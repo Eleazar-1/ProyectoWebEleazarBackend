@@ -98,11 +98,6 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-validation</artifactId>
 		</dependency>
-		<!-- Envío de emails (código de verificación en el registro) -->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-mail</artifactId>
-		</dependency>
 		<!-- OpenAPI 3 + Swagger UI (contrato del API) -->
 		<dependency>
 			<groupId>org.springdoc</groupId>

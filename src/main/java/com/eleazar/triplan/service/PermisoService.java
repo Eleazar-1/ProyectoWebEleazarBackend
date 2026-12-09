@@ -73,6 +73,7 @@ public class PermisoService {
     /** El organizador fija el rol (EDITOR o VOTANTE) de un participante. */
     @Transactional
     public void setRol(String nombreViaje, String creadorEmail, String usuarioEmail, String rol) {
+        log.info("Asignando rol {} a {} en el viaje '{}'", rol, usuarioEmail, nombreViaje);
         if (!EDITOR.equals(rol) && !VOTANTE.equals(rol)) {
             throw new IllegalArgumentException("Rol no válido. Usa EDITOR o VOTANTE.");
         }
